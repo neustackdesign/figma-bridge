@@ -1,6 +1,27 @@
 # Figma Bridge — Browser ↔ Figma
 
-A lightweight, local-first bridge for moving visual work between browser documents and Figma.
+Figma Bridge is a local-first tool for moving visual work between browser documents and Figma. It preserves editable geometry when the source supports it and offers raster capture when fidelity requires it.
+
+[Architecture decision](docs/adr/001-editability-and-fidelity.md) · [Acceptance workflows](https://github.com/neustackdesign/figma-bridge/actions)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  A[HTML or rendered DOM] --> B[DOM conversion]
+  C[PDF] --> D[Vector and text reconstruction]
+  D --> B
+  B --> E[Editable Figma layers]
+  D -->|Fallback| F[Raster output]
+  G[Live browser tab] --> H[Local browser capture]
+  H --> F
+  I[Figma frames] --> J[Local Figma plugin]
+  J --> K[Static HTML]
+```
+
+**What works:** supported DOM and PDF primitives can become editable layers; the companion captures rendered browser content; the plugin exports Figma geometry to static HTML.
+
+**Current limits:** Canvas/WebGL capture is raster, PDF does not preserve authoring semantics, and static HTML export does not reproduce prototype logic. Native Figma paste and complex visual comparisons still need manual acceptance.
 
 ## What runs where
 
